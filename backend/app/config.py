@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     CORS_ORIGINS: list[str] = [
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "https://mock-hr-interview.vercel.app",
     ]
 
     model_config = SettingsConfigDict(
