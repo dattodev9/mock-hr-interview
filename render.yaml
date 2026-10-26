@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: mockhr-backend
+    name: mock-hr-interview
     env: python
     region: oregon
     plan: free
