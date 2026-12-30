@@ -7,6 +7,7 @@ import {
   fetchHRCandidateDetail,
   overrideAnswerScore,
   retryScoringJob,
+  isHRDemo,
 } from "@/lib/api";
 import HRAudio from "@/components/HRAudio";
 import { CandidateDetailResponse, AnswerDetailItem } from "@/types";
@@ -220,7 +221,7 @@ export default function CandidateDetailPage() {
                       Queued
                     </span>
                   )}
-                  {isFailed && (
+                  {isFailed && !isHRDemo() && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800">
                       <AlertTriangle className="w-3.5 h-3.5" />
                       Failed
@@ -301,14 +302,16 @@ export default function CandidateDetailPage() {
                         )}
 
                         {/* Override Action */}
-                        <button
-                          type="button"
-                          onClick={() => openOverrideModal(ans)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
-                        >
-                          <Edit3 className="w-3.5 h-3.5 text-slate-500" />
-                          <span>{ans.override ? "Edit Override" : "Override"}</span>
-                        </button>
+                        {!isHRDemo() && (
+                          <button
+                            type="button"
+                            onClick={() => openOverrideModal(ans)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-sm"
+                          >
+                            <Edit3 className="w-3.5 h-3.5 text-slate-500" />
+                            <span>{ans.override ? "Edit Override" : "Override"}</span>
+                          </button>
+                        )}
                       </div>
                     </div>
 
@@ -320,7 +323,7 @@ export default function CandidateDetailPage() {
                     ) : job?.error_message ? (
                       <div className="text-xs text-red-700 flex items-center justify-between">
                         <span><strong>Job Issue:</strong> {job.error_message}</span>
-                        {isFailed && (
+                        {isFailed && !isHRDemo() && (
                           <button
                             type="button"
                             onClick={() => handleRetryJob(job.id, ans.answer_id)}

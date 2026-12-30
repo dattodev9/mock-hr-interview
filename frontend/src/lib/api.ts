@@ -61,6 +61,11 @@ export async function submitCandidateAnswer(
 
 // HR Administration API
 const HR_TOKEN_KEY = "hr_token";
+const HR_DEMO_KEY = "hr_demo";
+
+export function isHRDemo(): boolean {
+  return typeof window !== "undefined" && sessionStorage.getItem(HR_DEMO_KEY) === "1";
+}
 
 export function getHRToken(): string | null {
   return typeof window === "undefined" ? null : sessionStorage.getItem(HR_TOKEN_KEY);
@@ -68,6 +73,7 @@ export function getHRToken(): string | null {
 
 export function logoutHR() {
   sessionStorage.removeItem(HR_TOKEN_KEY);
+  sessionStorage.removeItem(HR_DEMO_KEY);
   window.dispatchEvent(new Event("hr-logout"));
 }
 
@@ -82,6 +88,7 @@ export async function loginHR(email: string, password: string) {
     throw new Error(typeof errorData.detail === "string" ? errorData.detail : "Sign-in failed.");
   }
   const data: { token: string; email: string } = await res.json();
+  sessionStorage.removeItem(HR_DEMO_KEY);
   sessionStorage.setItem(HR_TOKEN_KEY, data.token);
 }
 
@@ -91,6 +98,7 @@ export async function loginHRDemo() {
     throw new Error("The demo view is not available.");
   }
   const data: { token: string } = await res.json();
+  sessionStorage.setItem(HR_DEMO_KEY, "1");
   sessionStorage.setItem(HR_TOKEN_KEY, data.token);
 }
 
