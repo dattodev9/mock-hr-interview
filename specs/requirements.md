@@ -9,7 +9,7 @@ Goal: the system suggests interview scores, HR decides.
 - R4. Never sees scores, rubrics or other candidates, including through the API.
 
 ## HR
-- R5. Signs in before reading or changing any HR data.
+- R5. Signs in before reading or changing any HR data. Exception: the public demo view can read, never change (`HR_DEMO_ENABLED`).
 - R6. Sees candidates per role, each answer, the suggested score and its reason.
 - R7. Overrides a score only with a written reason.
 - R8. Sees job states and can retry a failed job.

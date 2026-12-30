@@ -10,7 +10,8 @@ from rest_framework.decorators import api_view, authentication_classes, permissi
 from rest_framework.exceptions import APIException, NotFound
 from rest_framework.response import Response
 
-from interview.auth import HRAuthentication, IsHR, check_password, create_token, is_configured
+from interview.auth import (HRAuthentication, IsHR, check_password, create_demo_token,
+                            create_token, is_configured)
 from interview.benchmark import compare_with_reference
 from interview.models import Answer, Candidate, HROverride, Question, Role, ScoringJob
 from interview.serializers import LoginSerializer, OverrideSerializer
@@ -47,6 +48,14 @@ def login(request):
     if not check_password(data["password"]):
         raise WrongPassword()
     return Response({"token": create_token(data["email"]), "email": data["email"]})
+
+
+@api_view(["POST"])
+def demo_login(request):
+    """Read-only access for people trying the demo; no password."""
+    if not settings.HR_DEMO_ENABLED:
+        raise NotFound()
+    return Response({"token": create_demo_token()})
 
 
 def _job(answer):

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getHRToken, loginHR, logoutHR } from "@/lib/api";
+import { getHRToken, loginHR, loginHRDemo, logoutHR } from "@/lib/api";
 
 // UI gate only. The real permission check is on the API.
 export default function HRLayout({ children }: { children: React.ReactNode }) {
@@ -23,6 +23,16 @@ export default function HRLayout({ children }: { children: React.ReactNode }) {
     try {
       await loginHR(email, password);
       setPassword("");
+      setSignedIn(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign-in failed.");
+    }
+  }
+
+  async function handleDemo() {
+    setError(null);
+    try {
+      await loginHRDemo();
       setSignedIn(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign-in failed.");
@@ -54,6 +64,9 @@ export default function HRLayout({ children }: { children: React.ReactNode }) {
       {error && <p className="text-xs text-red-700">{error}</p>}
       <button type="submit" className="w-full py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700">
         Sign in
+      </button>
+      <button type="button" onClick={handleDemo} className="w-full py-2.5 rounded-xl border border-teal-600 text-teal-700 text-sm font-semibold hover:bg-teal-50">
+        View demo (read-only)
       </button>
     </form>
   );

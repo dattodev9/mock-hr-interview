@@ -68,5 +68,7 @@ GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 HR_PASSWORD = os.getenv("HR_PASSWORD", "")
 HR_TOKEN_SECRET = os.getenv("HR_TOKEN_SECRET", "")
 HR_TOKEN_TTL_SECONDS = 8 * 60 * 60
+# Read-only HR access without a password, for the public demo.
+HR_DEMO_ENABLED = os.getenv("HR_DEMO_ENABLED", "true").lower() == "true"
 # The one public candidate demo link; other links are random.
 DEMO_CANDIDATE_TOKEN = "demo"

@@ -85,6 +85,15 @@ export async function loginHR(email: string, password: string) {
   sessionStorage.setItem(HR_TOKEN_KEY, data.token);
 }
 
+export async function loginHRDemo() {
+  const res = await fetch(`${API_BASE_URL}/api/v1/hr/demo-login`, { method: "POST" });
+  if (!res.ok) {
+    throw new Error("The demo view is not available.");
+  }
+  const data: { token: string } = await res.json();
+  sessionStorage.setItem(HR_TOKEN_KEY, data.token);
+}
+
 async function hrFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${getHRToken() ?? ""}`);

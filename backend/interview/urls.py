@@ -6,6 +6,7 @@ urlpatterns = [
     path("interview/<str:token>", views_candidate.interview_session),
     path("interview/<str:token>/answers", views_candidate.submit_answer),
     path("hr/login", views_hr.login),
+    path("hr/demo-login", views_hr.demo_login),
     path("hr/roles", views_hr.roles),
     path("hr/candidates", views_hr.candidates),
     path("hr/candidates/<str:candidate_id>", views_hr.candidate_detail),
