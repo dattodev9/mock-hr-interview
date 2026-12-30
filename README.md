@@ -2,7 +2,7 @@
 
 AI-assisted interview scoring. An LLM suggests a 1 to 4 score against a written rubric, and HR makes the decision.
 
-Demo project built with spec-driven development: see [requirements](specs/requirements.md), [design](specs/design.md) and [tasks](specs/tasks.md).
+Demo project built with spec-driven development: see [requirements](specs/requirements.md), [design](specs/design.md) and [tasks](specs/tasks.md). How it is built: [architecture](docs/architecture.md).
 
 **Stack:** Python, Django, Django REST Framework, SQLite, Next.js, TypeScript, Groq LLM API.
 
