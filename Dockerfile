@@ -4,7 +4,7 @@ WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PYTHONPATH=/app
+    ALLOWED_HOSTS=localhost,127.0.0.1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
@@ -20,4 +20,4 @@ RUN mkdir -p /app/backend/uploads/audio
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "python -m backend.scripts.seed && uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "python backend/manage.py migrate --noinput && python backend/manage.py seed && gunicorn --chdir backend config.wsgi --workers 1 --threads 4 --bind 0.0.0.0:${PORT:-8000}"]

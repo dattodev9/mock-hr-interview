@@ -1,101 +1,48 @@
-from fastapi.testclient import TestClient
-from sqlmodel import Session
-from backend.app.models import Answer, ScoringJob
+from interview.models import ScoringJob
 
-def test_get_roles(hr_client: TestClient):
-    """HR lists roles and candidate volume."""
-    response = hr_client.get("/api/v1/hr/roles")
-    assert response.status_code == 200
-    data = response.json()
-    assert isinstance(data, list)
-    assert len(data) >= 1
-    assert data[0]["title"] == "Backend Engineer"
 
-def test_get_candidates_for_role(hr_client: TestClient):
-    """HR filters candidates by role."""
-    response = hr_client.get("/api/v1/hr/candidates?role_id=role_backend_test")
-    assert response.status_code == 200
-    data = response.json()
-    assert len(data) == 1
-    assert data[0]["id"] == "C_TEST_01"
-    assert data[0]["full_name"] == "Alex River"
+def test_roles_and_counts(hr_client, make_answer):
+    make_answer(status="scored", suggested_score=3)
+    make_answer("Q2", status="failed")
+    role = hr_client.get("/api/v1/hr/roles").json()[0]
+    assert (role["total_candidates"], role["completed_scoring"], role["pending_scoring"]) == (1, 1, 1)
 
-def test_hr_score_override_success(hr_client: TestClient, session: Session):
-    """HR overrides an AI suggested score with a valid reason."""
-    # Seed an answer with a scoring job
-    ans = Answer(
-        id="A_HR_OVERRIDE_TEST",
-        candidate_id="C_TEST_01",
-        question_id="Q1",
-        input_type="text",
-        text_content="My answer text",
-    )
-    session.add(ans)
-    session.flush()
 
-    job = ScoringJob(
-        answer_id=ans.id,
-        status="scored",
-        suggested_score=2,
-        suggested_reason="Candidate provided vague details.",
-    )
-    session.add(job)
-    session.commit()
+def test_candidates_filtered_by_role(hr_client):
+    data = hr_client.get("/api/v1/hr/candidates?role_id=role_backend_test").json()
+    assert [c["id"] for c in data] == ["C_TEST_01"]
+    assert hr_client.get("/api/v1/hr/candidates?role_id=other").json() == []
 
-    override_payload = {
-        "override_score": 3,
-        "reason": "Candidate provided solid supplementary context during follow-up.",
-    }
-    response = hr_client.post(
-        f"/api/v1/hr/answers/{ans.id}/override",
-        json=override_payload,
-    )
-    assert response.status_code == 200
-    data = response.json()
-    assert data["effective_score"] == 3
-    assert data["overridden_by"] == "reviewer@example.com"
 
-def test_hr_score_override_rejects_short_reason(hr_client: TestClient, session: Session):
-    """HR override rejects reason under 10 characters with 422."""
-    ans = Answer(
-        id="A_HR_SHORT_REASON",
-        candidate_id="C_TEST_01",
-        question_id="Q2",
-        input_type="text",
-        text_content="My answer",
-    )
-    session.add(ans)
-    session.commit()
+def test_override_becomes_effective_score(hr_client, make_answer):
+    answer = make_answer(status="scored", suggested_score=2)
+    response = hr_client.post(f"/api/v1/hr/answers/{answer.id}/override",
+                              {"override_score": 3, "reason": "Solid follow-up context."}, format="json")
+    assert response.json()["overridden_by"] == "reviewer@example.com"
+    detail = hr_client.get("/api/v1/hr/candidates/C_TEST_01").json()
+    assert detail["answers"][0]["effective_score"] == 3
+    assert detail["average_score"] == 3
 
-    bad_payload = {
-        "override_score": 4,
-        "reason": "good",  # under 10 chars
-    }
-    response = hr_client.post(f"/api/v1/hr/answers/{ans.id}/override", json=bad_payload)
+
+def test_override_needs_a_real_reason(hr_client, make_answer):
+    answer = make_answer()
+    response = hr_client.post(f"/api/v1/hr/answers/{answer.id}/override",
+                              {"override_score": 4, "reason": "good"}, format="json")
     assert response.status_code == 422
+    assert "reason" in response.json()["detail"]
 
-def test_hr_retry_failed_job(hr_client: TestClient, session: Session):
-    """HR can retry a failed scoring job."""
-    ans = Answer(
-        id="A_HR_RETRY",
-        candidate_id="C_TEST_01",
-        question_id="Q2",
-        input_type="text",
-        text_content="My answer",
-    )
-    session.add(ans)
-    session.flush()
 
-    failed_job = ScoringJob(
-        id="job_failed_01",
-        answer_id=ans.id,
-        status="failed",
-        error_message="Groq API timed out after 15s",
-    )
-    session.add(failed_job)
-    session.commit()
+def test_retry_requeues_a_failed_job(hr_client, make_answer):
+    answer = make_answer(status="failed", error_message="timed out")
+    response = hr_client.post(f"/api/v1/hr/scoring-jobs/{answer.scoring_job.id}/retry")
+    assert response.status_code == 202
+    assert ScoringJob.objects.get().status == "queued"
 
-    response = hr_client.post(f"/api/v1/hr/scoring-jobs/{failed_job.id}/retry")
-    assert response.status_code in (200, 202)
-    data = response.json()
-    assert data["status"] == "queued"
+
+def test_hr_can_download_a_recording(hr_client, make_answer, settings):
+    answer = make_answer()
+    (settings.UPLOAD_DIR / "a.m4a").write_bytes(b"audio")
+    answer.audio_path = "a.m4a"
+    answer.save()
+    response = hr_client.get(f"/api/v1/hr/answers/{answer.id}/audio")
+    assert b"".join(response.streaming_content) == b"audio"

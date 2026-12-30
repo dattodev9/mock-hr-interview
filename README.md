@@ -4,7 +4,7 @@ AI-assisted interview scoring. An LLM suggests a 1 to 4 score against a written 
 
 Demo project built with spec-driven development: see [requirements](specs/requirements.md), [design](specs/design.md) and [tasks](specs/tasks.md).
 
-**Stack:** Python, FastAPI, SQLModel, SQLite, Next.js, TypeScript, Groq LLM API.
+**Stack:** Python, Django, Django REST Framework, SQLite, Next.js, TypeScript, Groq LLM API.
 
 ## Features
 - Candidates answer one question at a time through a personal link, by text or audio upload.
@@ -18,14 +18,15 @@ Demo project built with spec-driven development: see [requirements](specs/requir
 cp .env.example .env        # set GROQ_API_KEY, HR_PASSWORD, HR_TOKEN_SECRET
 python -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements.txt
-python -m backend.scripts.seed      # prints the candidate links
-uvicorn backend.app.main:app --port 8000 --reload
+python backend/manage.py migrate
+python backend/manage.py seed       # prints the candidate links
+DEBUG=1 python backend/manage.py runserver 8000
 ```
 In a second terminal:
 ```bash
 cd frontend && npm install && npm run dev
 ```
-Web app: http://localhost:3000. API docs: http://localhost:8000/docs.
+Web app: http://localhost:3000. API: http://localhost:8000/api/v1/.
 
 ## Test
 ```bash
@@ -43,6 +44,6 @@ Role → Candidate → Answer → ScoringJob, plus HROverride records for each h
 
 ## Limitations
 - One shared HR password; the email entered at sign-in is not verified. There are no per-user accounts or login rate limits.
-- Background jobs run inside the API process, so a restart can leave jobs `queued`.
+- Background jobs run on a thread pool inside the web process, so a restart can leave jobs `queued`.
 - Audio is not transcribed.
 - All sample data is made up.

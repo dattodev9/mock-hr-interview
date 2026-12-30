@@ -4,7 +4,7 @@ from typing import Optional
 from groq import Groq
 from pydantic import BaseModel, Field
 
-from backend.app.config import settings
+from django.conf import settings
 
 logger = logging.getLogger("mock-hr-interview.groq")
 
