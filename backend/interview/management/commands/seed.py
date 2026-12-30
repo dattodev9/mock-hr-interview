@@ -82,9 +82,20 @@ class Command(BaseCommand):
         for path in sorted((DATA_DIR / "answers").glob("*.json")):
             self._seed_answer(json.loads(path.read_text(encoding="utf-8")), path.parent)
 
+        self._apply_sample_scores()
+
         self.stdout.write("Candidate interview links (path on the web app):")
         for candidate in Candidate.objects.all():
             self.stdout.write(f"  {candidate.id}: /interview/{candidate.access_token}")
+
+    def _apply_sample_scores(self):
+        """Give the sample answers ready-made scores so the demo is not stuck on "queued"."""
+        scores = json.loads((DATA_DIR / "sample_scores.json").read_text(encoding="utf-8"))
+        for answer_id, sample in scores.items():
+            ScoringJob.objects.filter(answer_id=answer_id, status=ScoringJob.Status.QUEUED,
+                                      answer__version=1).update(
+                status=ScoringJob.Status.SCORED, suggested_score=sample["score"],
+                suggested_reason=sample["reason"])
 
     def _seed_answer(self, data, answers_dir):
         if Answer.objects.filter(candidate_id=data["candidate_id"], question_id=data["question_id"]).exists():

@@ -3,7 +3,7 @@ import uuid
 from pathlib import Path
 
 from django.conf import settings
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.decorators import api_view, parser_classes
@@ -67,6 +67,24 @@ def _save_audio(candidate, upload) -> str:
     return f"audio/{name}"
 
 
+@transaction.atomic
+def _store_answer(candidate, question, fields):
+    answer = Answer.objects.filter(candidate=candidate, question=question).first()
+    if answer:
+        for name, value in fields.items():
+            setattr(answer, name, value)
+        answer.version += 1
+        answer.save()
+    else:
+        answer = Answer.objects.create(id=f"A_{uuid.uuid4().hex[:8].upper()}",
+                                       candidate=candidate, question=question, **fields)
+    ScoringJob.objects.update_or_create(
+        answer=answer,
+        defaults={"status": ScoringJob.Status.QUEUED, "suggested_score": None, "error_message": None},
+    )
+    scorer.enqueue(answer.id)
+
+
 @api_view(["POST"])
 @parser_classes([JSONParser, MultiPartParser, FormParser])
 def submit_answer(request, token):
@@ -86,21 +104,11 @@ def submit_answer(request, token):
     if audio:
         fields["audio_path"] = _save_audio(candidate, audio)
 
-    with transaction.atomic():
-        answer = Answer.objects.filter(candidate=candidate, question=question).first()
-        if answer:
-            for name, value in fields.items():
-                setattr(answer, name, value)
-            answer.version += 1
-            answer.save()
-        else:
-            answer = Answer.objects.create(id=f"A_{uuid.uuid4().hex[:8].upper()}",
-                                           candidate=candidate, question=question, **fields)
-        ScoringJob.objects.update_or_create(
-            answer=answer,
-            defaults={"status": ScoringJob.Status.QUEUED, "suggested_score": None, "error_message": None},
-        )
-        scorer.enqueue(answer.id)
+    try:
+        _store_answer(candidate, question, fields)
+    except IntegrityError:
+        # A parallel submit created the row first; the retry updates it instead.
+        _store_answer(candidate, question, fields)
 
     next_question, _, _, completed = _progress(candidate)
     if completed:

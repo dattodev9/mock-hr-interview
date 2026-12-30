@@ -12,6 +12,7 @@ Demo project built with spec-driven development: see [requirements](specs/requir
 - Model output is validated with Pydantic; candidate text is delimited to resist prompt injection.
 - Resubmitting an answer updates it instead of creating a duplicate.
 - HR routes require a signed, expiring token. Overrides need a written reason.
+- The sample answers ship with hand-written sample scores (`sample-data/sample_scores.json`), labelled as demo data.
 - "View demo (read-only)" on `/hr` opens the dashboard without a password; set `HR_DEMO_ENABLED=false` to turn it off.
 
 ## Run locally

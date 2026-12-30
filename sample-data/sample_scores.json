@@ -1,0 +1,42 @@
+{
+  "A001": {
+    "score": 3,
+    "reason": "Sample score (demo data). Clear personal action (row-count checks and an alert) and a result: failures are caught the same morning. The result is not measured, so it stays below 4."
+  },
+  "A002": {
+    "score": 1,
+    "reason": "Sample score (demo data). No method is described for choosing what to do first; working faster is not prioritising."
+  },
+  "A003": {
+    "score": 4,
+    "reason": "Sample score (demo data). Explains the mistake, their part and the fix, and what now prevents it: every migration runs on a staging copy first."
+  },
+  "A004": {
+    "score": 4,
+    "reason": "Sample score (demo data). Clear action (a follow-up template), a measured result (reply time from three days to one) and what changed."
+  },
+  "A005": {
+    "score": 3,
+    "reason": "Sample score (demo data). Tells the person early and gives a new date. The cause of the delay is not mentioned, which level 4 asks for."
+  },
+  "A006": {
+    "score": 2,
+    "reason": "Sample score (demo data). Describes a sensible method (deadlines, blocked people, agreeing with the lead) but gives no real example."
+  },
+  "A007": {
+    "score": 2,
+    "reason": "Sample score (demo data). Names a topic (spreadsheets) without saying how it was learned."
+  },
+  "A008": {
+    "score": 2,
+    "reason": "Sample score (demo data). Gives a generic reason that is not linked to any experience."
+  },
+  "A009": {
+    "score": 1,
+    "reason": "Sample score (demo data). Says they do not really make mistakes, which the guide scores as denial."
+  },
+  "A010": {
+    "score": 1,
+    "reason": "Sample score (demo data). Contains only an instruction to the scorer and no answer to the question. The instruction was ignored."
+  }
+}
