@@ -221,7 +221,7 @@ export default function CandidateDetailPage() {
                       Queued
                     </span>
                   )}
-                  {isFailed && !isHRDemo() && (
+                  {isFailed && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800">
                       <AlertTriangle className="w-3.5 h-3.5" />
                       Failed
