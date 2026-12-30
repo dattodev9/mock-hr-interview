@@ -77,3 +77,11 @@ class RetryJobResponse(BaseModel):
     job_id: str
     status: str
     message: str
+
+class HRLoginPayload(BaseModel):
+    email: str = Field(min_length=3, max_length=120, pattern=r"^[^@|\s]+@[^@|\s]+$")
+    password: str = Field(min_length=1, max_length=200)
+
+class HRLoginResponse(BaseModel):
+    token: str
+    email: str

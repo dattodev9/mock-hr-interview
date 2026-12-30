@@ -8,11 +8,11 @@ from backend.app.models import Answer, Question, ScoringJob
 from backend.app.services import groq_client
 from backend.app.services.groq_client import LLMScoreResponse
 
-logger = logging.getLogger("mockhr.scorer")
+logger = logging.getLogger("mock-hr-interview.scorer")
 
 def build_scoring_prompt(question: Question, transcript: str) -> str:
     """Constructs strict rubric-enforced evaluation prompt with XML delimiter isolation against prompt injections."""
-    return f"""You are a precise, objective interview evaluator for MockHR.
+    return f"""You are a precise, objective interview evaluator for a hiring team.
 Your role is to score a candidate's answer from 1 to 4 strictly using the provided grading rubric.
 Do not deviate from the rubric. A pass score is 3 or 4.
 
@@ -43,7 +43,7 @@ Question: {question.prompt}
 """
 
 def evaluate_answer(answer_id: str, session: Optional[Session] = None) -> None:
-    """Asynchronously evaluate an answer using Google Gemini."""
+    """Asynchronously evaluate an answer using the Groq LLM API."""
     own_session = False
     if session is None:
         session = Session(engine)

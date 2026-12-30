@@ -1,0 +1,7 @@
+{
+  "answer_id": "A001",
+  "candidate_id": "C002",
+  "question_id": "Q1",
+  "duration_seconds": 30,
+  "transcript": "Our nightly import failed silently about once a week. I added row-count checks and an alert, and failures are now caught the same morning."
+}

@@ -1,6 +1,7 @@
 import csv
 import json
 import os
+import secrets
 import shutil
 import sys
 from datetime import datetime, timezone
@@ -16,6 +17,7 @@ from backend.app.models import Role, Question, Candidate, Answer, ScoringJob, HR
 from backend.app.config import settings
 
 DATA_PACK_DIR = ROOT_DIR / "sample-data"
+DEMO_CANDIDATE_ID = "C001"
 
 ROLES_DATA = [
     {"slug": "backend-engineer", "title": "Backend Engineer", "department": "Engineering"},
@@ -122,7 +124,8 @@ def seed_database():
                         "in_progress", "completed", "awaiting_decision", "advanced", "rejected", "withdrew"
                     ] else "awaiting_decision"
 
-                    token = f"tok_{c_id.lower()}"
+                    is_demo = c_id == DEMO_CANDIDATE_ID
+                    token = settings.DEMO_CANDIDATE_TOKEN if is_demo else secrets.token_urlsafe(24)
 
                     if not existing_c:
                         candidate = Candidate(
@@ -163,7 +166,7 @@ def seed_database():
                         full_name=f"Candidate {cand_id}",
                         email=f"{cand_id.lower()}@example.com",
                         role_id=role_obj.id,
-                        access_token=f"tok_{cand_id.lower()}",
+                        access_token=secrets.token_urlsafe(24),
                         status="awaiting_decision",
                     )
                     session.add(candidate)
@@ -245,6 +248,11 @@ def seed_database():
                     )
                     session.add(job)
             session.commit()
+
+    with Session(engine) as session:
+        print("Candidate interview links (path on the web app):")
+        for c in session.exec(select(Candidate)).all():
+            print(f"  {c.id}: /interview/{c.access_token}")
 
     print("Seeding completed successfully!")
 

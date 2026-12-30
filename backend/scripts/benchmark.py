@@ -13,7 +13,7 @@ REFERENCE_FILE = ROOT_DIR / "sample-data" / "hr_reference_scores.csv"
 
 def run_benchmark():
     print("=" * 70)
-    print("MOCKHR BENCHMARK EVALUATION (Lead Reference vs AI Suggested Scores)")
+    print("BENCHMARK (Reference vs AI Suggested Scores)")
     print("=" * 70)
 
     if not REFERENCE_FILE.exists():
@@ -27,7 +27,7 @@ def run_benchmark():
             reference_items.append({
                 "answer_id": r["answer_id"],
                 "question_id": r["question_id"],
-                "ref_score": int(r["score"]),
+                "cto_score": int(r["score"]),
                 "scored_by": r["scored_by"],
             })
 
@@ -36,7 +36,7 @@ def run_benchmark():
     total_compared = 0
     total_delta = 0
 
-    print(f"{'Answer ID':<10} {'Question':<10} {'Lead Score':<12} {'AI Score':<10} {'Delta':<8} {'Status':<15}")
+    print(f"{'Answer ID':<10} {'Question':<10} {'Ref Score':<12} {'AI Score':<10} {'Delta':<8} {'Status':<15}")
     do_eval = "--eval" in sys.argv
     if do_eval:
         from backend.app.services.scorer import evaluate_answer
@@ -58,7 +58,7 @@ def run_benchmark():
             ai_score_str = "-" if ai_score is None else str(ai_score)
 
             if ai_score is not None:
-                diff = abs(ai_score - item["ref_score"])
+                diff = abs(ai_score - item["cto_score"])
                 delta_str = str(diff)
                 total_compared += 1
                 total_delta += diff
@@ -67,7 +67,7 @@ def run_benchmark():
                 if diff <= 1:
                     within_one += 1
 
-            print(f"{ans_id:<10} {item['question_id']:<10} {item['ref_score']:<12} {ai_score_str:<10} {delta_str:<8} {status_str:<15}")
+            print(f"{ans_id:<10} {item['question_id']:<10} {item['cto_score']:<12} {ai_score_str:<10} {delta_str:<8} {status_str:<15}")
 
     print("-" * 70)
     print(f"Total Reference Samples: {len(reference_items)}")

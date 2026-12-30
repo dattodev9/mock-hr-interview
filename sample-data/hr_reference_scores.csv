@@ -1,0 +1,11 @@
+answer_id,question_id,score,scored_by
+A001,Q1,3,example-reviewer
+A002,Q2,1,example-reviewer
+A003,Q3,4,example-reviewer
+A004,Q1,4,example-reviewer
+A005,Q4,4,example-reviewer
+A006,Q2,3,example-reviewer
+A007,Q5,2,example-reviewer
+A008,Q6,2,example-reviewer
+A009,Q3,1,example-reviewer
+A010,Q4,1,example-reviewer

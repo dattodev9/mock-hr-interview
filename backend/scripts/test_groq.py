@@ -19,7 +19,7 @@ def test_groq_connection():
         return
 
     test_prompt = """
-You are an expert interview evaluator for MockHR.
+You are an expert interview evaluator for a hiring team.
 Grading Rubric for Question:
 - 1: No clear technical method.
 - 2: Generic description without outcomes.

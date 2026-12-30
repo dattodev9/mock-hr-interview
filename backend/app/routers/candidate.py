@@ -104,7 +104,10 @@ async def submit_candidate_answer(
         input_type = "audio"
         audio_dir = settings.UPLOAD_DIR / "audio"
         audio_dir.mkdir(parents=True, exist_ok=True)
-        filename = f"{candidate.id}_{actual_q_id}_{uuid.uuid4().hex[:8]}_{audio_file.filename}"
+        suffix = Path(audio_file.filename or "").suffix.lower()
+        if suffix not in {".m4a", ".mp3", ".wav"}:
+            raise HTTPException(status_code=422, detail="Upload an .m4a, .mp3 or .wav file.")
+        filename = f"{candidate.id}_{uuid.uuid4().hex}{suffix}"
         dest_path = audio_dir / filename
         content = await audio_file.read()
         dest_path.write_bytes(content)

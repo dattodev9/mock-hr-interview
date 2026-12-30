@@ -1,0 +1,7 @@
+candidate_id,candidate_name,candidate_email,role,outcome
+C001,Demo Candidate,c001@example.com,Backend Engineer,in_progress
+C002,Alex Rivera,c002@example.com,Backend Engineer,awaiting_decision
+C003,Sam Okafor,c003@example.com,Sales Executive,awaiting_decision
+C004,Priya Nair,c004@example.com,Customer Success Associate,awaiting_decision
+C005,Jonas Weber,c005@example.com,Marketing Coordinator,awaiting_decision
+C006,Mei Tanaka,c006@example.com,Finance Analyst,awaiting_decision

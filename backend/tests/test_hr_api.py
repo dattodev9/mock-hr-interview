@@ -2,25 +2,25 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 from backend.app.models import Answer, ScoringJob
 
-def test_get_roles(client: TestClient):
+def test_get_roles(hr_client: TestClient):
     """HR lists roles and candidate volume."""
-    response = client.get("/api/v1/hr/roles")
+    response = hr_client.get("/api/v1/hr/roles")
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data, list)
     assert len(data) >= 1
     assert data[0]["title"] == "Backend Engineer"
 
-def test_get_candidates_for_role(client: TestClient):
+def test_get_candidates_for_role(hr_client: TestClient):
     """HR filters candidates by role."""
-    response = client.get("/api/v1/hr/candidates?role_id=role_backend_test")
+    response = hr_client.get("/api/v1/hr/candidates?role_id=role_backend_test")
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 1
     assert data[0]["id"] == "C_TEST_01"
     assert data[0]["full_name"] == "Alex River"
 
-def test_hr_score_override_success(client: TestClient, session: Session):
+def test_hr_score_override_success(hr_client: TestClient, session: Session):
     """HR overrides an AI suggested score with a valid reason."""
     # Seed an answer with a scoring job
     ans = Answer(
@@ -46,18 +46,16 @@ def test_hr_score_override_success(client: TestClient, session: Session):
         "override_score": 3,
         "reason": "Candidate provided solid supplementary context during follow-up.",
     }
-    headers = {"X-HR-User": "lan.pham@mockhr.ai"}
-    response = client.post(
+    response = hr_client.post(
         f"/api/v1/hr/answers/{ans.id}/override",
         json=override_payload,
-        headers=headers,
     )
     assert response.status_code == 200
     data = response.json()
     assert data["effective_score"] == 3
-    assert data["overridden_by"] == "lan.pham@mockhr.ai"
+    assert data["overridden_by"] == "reviewer@example.com"
 
-def test_hr_score_override_rejects_short_reason(client: TestClient, session: Session):
+def test_hr_score_override_rejects_short_reason(hr_client: TestClient, session: Session):
     """HR override rejects reason under 10 characters with 422."""
     ans = Answer(
         id="A_HR_SHORT_REASON",
@@ -73,10 +71,10 @@ def test_hr_score_override_rejects_short_reason(client: TestClient, session: Ses
         "override_score": 4,
         "reason": "good",  # under 10 chars
     }
-    response = client.post(f"/api/v1/hr/answers/{ans.id}/override", json=bad_payload)
+    response = hr_client.post(f"/api/v1/hr/answers/{ans.id}/override", json=bad_payload)
     assert response.status_code == 422
 
-def test_hr_retry_failed_job(client: TestClient, session: Session):
+def test_hr_retry_failed_job(hr_client: TestClient, session: Session):
     """HR can retry a failed scoring job."""
     ans = Answer(
         id="A_HR_RETRY",
@@ -92,12 +90,12 @@ def test_hr_retry_failed_job(client: TestClient, session: Session):
         id="job_failed_01",
         answer_id=ans.id,
         status="failed",
-        error_message="Gemini API timed out after 15s",
+        error_message="Groq API timed out after 15s",
     )
     session.add(failed_job)
     session.commit()
 
-    response = client.post(f"/api/v1/hr/scoring-jobs/{failed_job.id}/retry")
+    response = hr_client.post(f"/api/v1/hr/scoring-jobs/{failed_job.id}/retry")
     assert response.status_code in (200, 202)
     data = response.json()
     assert data["status"] == "queued"

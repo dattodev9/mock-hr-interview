@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: mock-hr-interview
+    name: mock-hr-interview-api
     env: python
     region: oregon
     plan: free
@@ -13,3 +13,9 @@ services:
         sync: false
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
+      - key: HR_PASSWORD
+        sync: false
+      - key: HR_TOKEN_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false

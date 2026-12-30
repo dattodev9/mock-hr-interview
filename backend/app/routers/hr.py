@@ -2,9 +2,11 @@ import csv
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional, List
-from fastapi import APIRouter, Depends, HTTPException, Header, BackgroundTasks, status
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, status
+from fastapi.responses import FileResponse
 from sqlmodel import Session, select
 
+from backend.app.config import settings
 from backend.app.database import get_session
 from backend.app.models import Role, Question, Candidate, Answer, ScoringJob, HROverride
 from backend.app.schemas.hr import (
@@ -17,13 +19,43 @@ from backend.app.schemas.hr import (
     HROverridePayload,
     HROverrideResponse,
     RetryJobResponse,
+    HRLoginPayload,
+    HRLoginResponse,
 )
+from backend.app.services import auth
 from backend.app.services.scorer import evaluate_answer
 
-router = APIRouter(prefix="/api/v1/hr", tags=["HR Administration"])
+# Login is the only HR route that does not require a token.
+auth_router = APIRouter(prefix="/api/v1/hr", tags=["HR Authentication"])
+router = APIRouter(
+    prefix="/api/v1/hr",
+    tags=["HR Administration"],
+    dependencies=[Depends(auth.require_hr)],
+)
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
 REFERENCE_SCORES_CSV = ROOT_DIR / "sample-data" / "hr_reference_scores.csv"
+
+@auth_router.post("/login", response_model=HRLoginResponse)
+def login(payload: HRLoginPayload):
+    """Exchange the HR password for a signed token."""
+    if not auth.is_configured():
+        raise HTTPException(status_code=503, detail="HR sign-in is not configured.")
+    if not auth.check_password(payload.password):
+        raise HTTPException(status_code=401, detail="Wrong password.")
+    return HRLoginResponse(token=auth.create_token(payload.email), email=payload.email)
+
+@router.get("/answers/{answer_id}/audio")
+def get_answer_audio(answer_id: str, session: Session = Depends(get_session)):
+    """Stream a candidate's recording to a signed-in HR user."""
+    answer = session.get(Answer, answer_id)
+    if not answer or not answer.audio_path:
+        raise HTTPException(status_code=404, detail="Recording not found.")
+    root = settings.UPLOAD_DIR.resolve()
+    path = (root / answer.audio_path).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise HTTPException(status_code=404, detail="Recording not found.")
+    return FileResponse(path)
 
 @router.get("/roles", response_model=List[RoleSummaryResponse])
 def get_hr_roles(session: Session = Depends(get_session)):
@@ -166,7 +198,7 @@ def get_candidate_detail(candidate_id: str, session: Session = Depends(get_sessi
         if effective_score is not None:
             effective_scores.append(effective_score)
 
-        audio_url = f"/uploads/{ans.audio_path}" if ans.audio_path else None
+        audio_url = f"/api/v1/hr/answers/{ans.id}/audio" if ans.audio_path else None
 
         answer_items.append(
             AnswerDetailItem(
@@ -202,14 +234,13 @@ def override_score(
     answer_id: str,
     payload: HROverridePayload,
     session: Session = Depends(get_session),
-    x_hr_user: Optional[str] = Header(None),
+    hr_email: str = Depends(auth.require_hr),
 ):
     """Authoritative score override by HR. Enforces mandatory justification reason."""
     answer = session.get(Answer, answer_id)
     if not answer:
         raise HTTPException(status_code=404, detail="Answer not found.")
 
-    hr_email = x_hr_user or "hr.reviewer@mockhr.ai"
     job = session.exec(select(ScoringJob).where(ScoringJob.answer_id == answer_id)).first()
     original_score = job.suggested_score if job else None
 
@@ -260,7 +291,7 @@ def retry_scoring_job(
 
 @router.get("/benchmark")
 def get_benchmark_comparison(session: Session = Depends(get_session)):
-    """Compare automated AI suggested scores against the 10 Lead reference scores in hr_reference_scores.csv."""
+    """Compare automated AI suggested scores against the 10 reference scores in hr_reference_scores.csv."""
     if not REFERENCE_SCORES_CSV.exists():
         raise HTTPException(status_code=404, detail="hr_reference_scores.csv not found.")
 
@@ -271,7 +302,7 @@ def get_benchmark_comparison(session: Session = Depends(get_session)):
             reference_rows.append({
                 "answer_id": r["answer_id"],
                 "question_id": r["question_id"],
-                "ref_score": int(r["score"]),
+                "cto_score": int(r["score"]),
                 "scored_by": r["scored_by"],
             })
 
@@ -288,7 +319,7 @@ def get_benchmark_comparison(session: Session = Depends(get_session)):
         diff = None
         if ai_score is not None:
             total_compared += 1
-            diff = abs(ai_score - item["ref_score"])
+            diff = abs(ai_score - item["cto_score"])
             if diff == 0:
                 exact_matches += 1
             if diff <= 1:
@@ -297,7 +328,7 @@ def get_benchmark_comparison(session: Session = Depends(get_session)):
         results.append({
             "answer_id": ans_id,
             "question_id": item["question_id"],
-            "ref_score": item["ref_score"],
+            "cto_score": item["cto_score"],
             "ai_score": ai_score,
             "status": job.status if job else "missing",
             "delta": diff,

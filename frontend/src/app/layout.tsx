@@ -3,7 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MockHR Hiring Systems",
+  title: "Mock HR Interview",
   description: "Internal AI-Assisted Candidate Evaluation and HR Decision Cockpit",
 };
 
@@ -20,16 +20,16 @@ export default function RootLayout({
             <div className="flex items-center space-x-3">
               <Link href="/" className="flex items-center space-x-2">
                 <span className="text-xl font-bold bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
-                  MockHR
+                  Mock HR Interview
                 </span>
                 <span className="text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">
-                  Internal Systems
+                  Interview Scoring
                 </span>
               </Link>
             </div>
             <nav className="flex items-center space-x-4 text-sm font-medium">
               <Link
-                href="/interview/tok_c2041"
+                href="/interview/demo"
                 className="text-slate-600 hover:text-teal-600 transition-colors"
               >
                 Candidate Experience Demo
@@ -47,7 +47,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
 
         <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-          MockHR Internal Systems • Human in the Loop: System Suggests, HR Decides.
+          Human in the Loop: System Suggests, HR Decides.
         </footer>
       </body>
     </html>

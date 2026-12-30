@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import SQLModel, create_engine, Session
 from sqlalchemy.pool import StaticPool
 
+from backend.app.config import settings
 from backend.app.main import app
 from backend.app.database import get_session
 from backend.app.models import Role, Question, Candidate, Answer, ScoringJob, HROverride
@@ -73,3 +74,18 @@ def client_fixture(session: Session) -> Generator[TestClient, None, None]:
     with TestClient(app) as client:
         yield client
     app.dependency_overrides.clear()
+
+@pytest.fixture(autouse=True)
+def hr_settings(monkeypatch):
+    monkeypatch.setattr(settings, "HR_PASSWORD", "test-password")
+    monkeypatch.setattr(settings, "HR_TOKEN_SECRET", "test-secret")
+
+@pytest.fixture(name="hr_client")
+def hr_client_fixture(client: TestClient) -> TestClient:
+    """Client signed in as an HR reviewer."""
+    response = client.post(
+        "/api/v1/hr/login",
+        json={"email": "reviewer@example.com", "password": "test-password"},
+    )
+    client.headers["Authorization"] = f"Bearer {response.json()['token']}"
+    return client

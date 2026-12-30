@@ -60,10 +60,49 @@ export async function submitCandidateAnswer(
 }
 
 // HR Administration API
-export async function fetchHRRoles(): Promise<RoleSummaryResponse[]> {
-  const res = await fetch(`${API_BASE_URL}/api/v1/hr/roles`, {
-    cache: "no-store",
+const HR_TOKEN_KEY = "hr_token";
+
+export function getHRToken(): string | null {
+  return typeof window === "undefined" ? null : sessionStorage.getItem(HR_TOKEN_KEY);
+}
+
+export function logoutHR() {
+  sessionStorage.removeItem(HR_TOKEN_KEY);
+  window.dispatchEvent(new Event("hr-logout"));
+}
+
+export async function loginHR(email: string, password: string) {
+  const res = await fetch(`${API_BASE_URL}/api/v1/hr/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
   });
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(typeof errorData.detail === "string" ? errorData.detail : "Sign-in failed.");
+  }
+  const data: { token: string; email: string } = await res.json();
+  sessionStorage.setItem(HR_TOKEN_KEY, data.token);
+}
+
+async function hrFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  headers.set("Authorization", `Bearer ${getHRToken() ?? ""}`);
+  const res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers, cache: "no-store" });
+  if (res.status === 401) logoutHR();
+  return res;
+}
+
+export async function fetchHRAudio(audioPath: string): Promise<Blob> {
+  const res = await hrFetch(audioPath);
+  if (!res.ok) {
+    throw new Error(`Failed to load recording: ${res.statusText}`);
+  }
+  return res.blob();
+}
+
+export async function fetchHRRoles(): Promise<RoleSummaryResponse[]> {
+  const res = await hrFetch("/api/v1/hr/roles");
   if (!res.ok) {
     throw new Error(`Failed to load roles: ${res.statusText}`);
   }
@@ -78,9 +117,7 @@ export async function fetchHRCandidates(
   if (roleId) params.append("role_id", roleId);
   if (statusFilter) params.append("status_filter", statusFilter);
 
-  const res = await fetch(`${API_BASE_URL}/api/v1/hr/candidates?${params.toString()}`, {
-    cache: "no-store",
-  });
+  const res = await hrFetch(`/api/v1/hr/candidates?${params.toString()}`);
   if (!res.ok) {
     throw new Error(`Failed to load candidates: ${res.statusText}`);
   }
@@ -88,9 +125,7 @@ export async function fetchHRCandidates(
 }
 
 export async function fetchHRCandidateDetail(candidateId: string): Promise<CandidateDetailResponse> {
-  const res = await fetch(`${API_BASE_URL}/api/v1/hr/candidates/${candidateId}`, {
-    cache: "no-store",
-  });
+  const res = await hrFetch(`/api/v1/hr/candidates/${candidateId}`);
   if (!res.ok) {
     throw new Error(`Failed to load candidate details: ${res.statusText}`);
   }
@@ -99,15 +134,11 @@ export async function fetchHRCandidateDetail(candidateId: string): Promise<Candi
 
 export async function overrideAnswerScore(
   answerId: string,
-  payload: { override_score: number; reason: string },
-  hrEmail: string = "lan.pham@mockhr.ai"
+  payload: { override_score: number; reason: string }
 ) {
-  const res = await fetch(`${API_BASE_URL}/api/v1/hr/answers/${answerId}/override`, {
+  const res = await hrFetch(`/api/v1/hr/answers/${answerId}/override`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-HR-User": hrEmail,
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
@@ -118,9 +149,7 @@ export async function overrideAnswerScore(
 }
 
 export async function retryScoringJob(jobId: string) {
-  const res = await fetch(`${API_BASE_URL}/api/v1/hr/scoring-jobs/${jobId}/retry`, {
-    method: "POST",
-  });
+  const res = await hrFetch(`/api/v1/hr/scoring-jobs/${jobId}/retry`, { method: "POST" });
   if (!res.ok) {
     throw new Error(`Retry failed: ${res.statusText}`);
   }

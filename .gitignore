@@ -12,7 +12,7 @@ venv/
 *.db-journal
 *.db-wal
 *.db-shm
-mockhr.db*
+mock_hr_interview.db*
 
 # Testing
 .pytest_cache/

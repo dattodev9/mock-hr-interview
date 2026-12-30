@@ -7,8 +7,8 @@ import {
   fetchHRCandidateDetail,
   overrideAnswerScore,
   retryScoringJob,
-  API_BASE_URL,
 } from "@/lib/api";
+import HRAudio from "@/components/HRAudio";
 import { CandidateDetailResponse, AnswerDetailItem } from "@/types";
 import {
   ArrowLeft,
@@ -93,14 +93,10 @@ export default function CandidateDetailPage() {
     try {
       setOverrideSubmitting(true);
       setOverrideError(null);
-      await overrideAnswerScore(
-        activeAnswerForOverride.answer_id,
-        {
-          override_score: overrideScore,
-          reason: overrideReason.trim(),
-        },
-        "lan.pham@mockhr.ai"
-      );
+      await overrideAnswerScore(activeAnswerForOverride.answer_id, {
+        override_score: overrideScore,
+        reason: overrideReason.trim(),
+      });
 
       setActiveAnswerForOverride(null);
       await loadCandidate();
@@ -266,10 +262,7 @@ export default function CandidateDetailPage() {
                   {/* Audio Player if recording attached */}
                   {ans.audio_url && (
                     <div className="mb-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
-                      <audio controls className="w-full h-10">
-                        <source src={`${API_BASE_URL}${ans.audio_url}`} />
-                        Your browser does not support audio playback.
-                      </audio>
+                      <HRAudio path={ans.audio_url} />
                     </div>
                   )}
 

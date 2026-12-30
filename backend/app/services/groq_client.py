@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from backend.app.config import settings
 
-logger = logging.getLogger("mockhr.groq")
+logger = logging.getLogger("mock-hr-interview.groq")
 
 class LLMScoreResponse(BaseModel):
     score: int = Field(ge=1, le=4, description="Score from 1 to 4 according to the rubric")
@@ -36,7 +36,7 @@ def generate_score(prompt: str) -> LLMScoreResponse:
     models_to_try = [m for m in models_to_try if m and not (m in seen or seen.add(m))]
 
     system_instruction = (
-        "You are an expert, objective interview evaluator for MockHR. "
+        "You are an expert, objective interview evaluator for a hiring team. "
         "Evaluate the candidate submission strictly based on the rubric. "
         "You must respond in valid JSON format only, conforming exactly to this schema:\n"
         '{"score": <integer from 1 to 4>, "reason": "<clear explanation citing candidate transcript against rubric>"}'

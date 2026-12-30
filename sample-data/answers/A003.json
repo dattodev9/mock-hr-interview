@@ -1,0 +1,7 @@
+{
+  "answer_id": "A003",
+  "candidate_id": "C002",
+  "question_id": "Q3",
+  "duration_seconds": 30,
+  "transcript": "I deployed a migration without testing it on a copy of real data and a page broke. I rolled back, fixed it, and now every migration runs on a staging copy first."
+}

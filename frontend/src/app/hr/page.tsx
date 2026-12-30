@@ -16,7 +16,6 @@ import {
   AlertTriangle,
   HelpCircle,
   ArrowRight,
-  ShieldAlert,
   Loader2,
   RefreshCw,
   ExternalLink,
@@ -30,9 +29,6 @@ export default function HRDashboardPage() {
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-
-  // Mocked HR Session state
-  const [activeHRUser, setActiveHRUser] = useState<string>("lan.pham@mockhr.ai");
 
   useEffect(() => {
     loadInitialData();
@@ -84,30 +80,6 @@ export default function HRDashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-      {/* Mock Authentication Notice Banner */}
-      <div className="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-800">
-        <div className="flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
-          <span>
-            <strong>[Mock Authentication Active]:</strong> Signed in as{" "}
-            <span className="font-mono font-semibold">{activeHRUser}</span> (HR Talent Lead).
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <label htmlFor="hr-user-select" className="text-slate-600">Switch Scorer:</label>
-          <select
-            id="hr-user-select"
-            value={activeHRUser}
-            onChange={(e) => setActiveHRUser(e.target.value)}
-            className="rounded border border-amber-300 bg-white py-1 px-2 text-xs font-medium text-slate-800 focus:outline-none"
-          >
-            <option value="lan.pham@mockhr.ai">Lan Pham (Scorer 1)</option>
-            <option value="minh.tran@mockhr.ai">Minh Tran (Scorer 2)</option>
-            <option value="lead@mockhr.ai">Lead (Reference Reviewer)</option>
-          </select>
-        </div>
-      </div>
-
       {/* Page Title & Stats */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
