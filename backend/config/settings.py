@@ -59,7 +59,7 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "interview.errors.exception_handler",
 }
 
-CORS_ALLOWED_ORIGINS = env_list("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+CORS_ALLOWED_ORIGINS = env_list("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,https://mock-hr-interview.vercel.app")
 
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR") or BASE_DIR / "uploads")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
